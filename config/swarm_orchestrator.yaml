@@ -1,0 +1,46 @@
+# 蜂群编排器配置
+# 定义蜂群注册 + 事件绑定关系
+
+# ── 蜂群注册 ─────────────────────────────────────────
+swarms:
+  - id: "ai_ops"
+    name: "AI运维元蜂群"
+    config: "config/flow_ai_ops.yaml"
+    qa_version: "v3"
+
+# ── 冲突仲裁 ─────────────────────────────────────────
+# 当同一事件触发多个下游蜂群、或同一蜂群被多源触发时的决策策略
+#
+# strategy 说明:
+#   "all"        — 默认，所有绑定依次执行（当前行为，兼容模式）
+#   "first_win"  — 同一 target_swarm 被多个事件触发时，只接受第一个
+#   "best_score" — 同一 topic 多个下游，按上游评分排序执行
+arbitration:
+  strategy: "all"
+
+# ── 事件绑定 ─────────────────────────────────────────
+# 当 topic 事件触发时，自动启动 target_swarm
+#
+# transform 说明:
+#   "auto"        — 将上游 final_output 各字段拼成结构化文本作为下游输入
+#   "passthrough" — 直接透传原始 task_input
+#   "<field_key>" — 从上游 final_output 提取指定字段
+#
+# min_quality_score: 质量门控（0 = 不限制）
+
+bindings:
+  # AI运维元蜂群独立运行时无需链式绑定
+
+# ── 预定义事件主题 ───────────────────────────────────
+# 约定：每个蜂群完成后自动发布 "{swarm_id}_completed" 事件
+# 失败时发布 "{swarm_id}_failed" 事件
+#
+# 事件主题列表（供参考，无需手动配置）:
+#   haolong_completed   — 获客Pipeline完成
+#   haolong_failed      — 获客Pipeline失败
+#   opc_completed       — OPC方案流程完成
+#   opc_failed          — OPC方案流程失败
+#   product_completed   — 产品部规划完成
+#   product_failed      — 产品部规划失败
+#   quotation_completed — 报价单生成完成
+#   quotation_failed    — 报价单生成失败

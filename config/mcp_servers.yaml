@@ -1,0 +1,277 @@
+servers:
+  mock:
+    transport: mock
+    description: 内置模拟服务器，用于开发和测试工具链路
+    tools:
+    - name: search_contacts
+      description: 搜索客户联系人信息
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          query:
+            type: string
+            description: 搜索关键词（公司名/联系人名/行业）
+          limit:
+            type: integer
+            description: 最大返回条数
+            default: 5
+        required:
+        - query
+    - name: prepare_email_draft
+      description: 生成邮件草稿（不直接发送，需人工确认）
+      approval_level: draft
+      parameters:
+        type: object
+        properties:
+          to:
+            type: string
+            description: 收件人邮箱
+          subject:
+            type: string
+            description: 邮件主题
+          body:
+            type: string
+            description: 邮件正文
+        required:
+        - to
+        - subject
+        - body
+  crm:
+    transport: stdio
+    command: python3 mcp_servers/crm_server.py
+    description: CRM 客户关系管理系统
+    tools:
+    - name: search_customers
+      description: 搜索客户联系人（按关键词、地区、行业）
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          query:
+            type: string
+            description: 搜索关键词
+          limit:
+            type: integer
+            description: 最大返回条数
+            default: 5
+        required:
+        - query
+    - name: get_customer_detail
+      description: 获取客户详情（按客户ID）
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          customer_id:
+            type: string
+            description: 客户ID
+        required:
+        - customer_id
+    - name: create_lead
+      description: 创建销售线索（需审批）
+      approval_level: draft
+      parameters:
+        type: object
+        properties:
+          customer_id:
+            type: string
+            description: 关联客户ID
+          opportunity:
+            type: string
+            description: 商机描述
+          estimated_value:
+            type: string
+            description: 预估金额
+          priority:
+            type: string
+            enum:
+            - high
+            - medium
+            - low
+            description: 优先级
+        required:
+        - customer_id
+        - opportunity
+    - name: prepare_email_draft
+      description: 准备邮件草稿（不直接发送，需人工确认）
+      approval_level: draft
+      parameters:
+        type: object
+        properties:
+          to:
+            type: string
+            description: 收件人邮箱
+          subject:
+            type: string
+            description: 邮件主题
+          body:
+            type: string
+            description: 邮件正文
+        required:
+        - to
+        - subject
+        - body
+  email:
+    transport: stdio
+    command: python3 mcp_servers/email_server.py
+    description: 邮件发送服务
+    tools:
+    - name: prepare_email_draft
+      description: 准备邮件草稿（需人工确认后发送）
+      approval_level: draft
+      parameters:
+        type: object
+        properties:
+          to:
+            type: string
+            description: 收件人邮箱
+          subject:
+            type: string
+            description: 邮件主题
+          body:
+            type: string
+            description: 邮件正文
+          priority:
+            type: string
+            enum:
+            - high
+            - normal
+            - low
+            description: 优先级
+        required:
+        - to
+        - subject
+        - body
+    - name: send_notification
+      description: 发送系统通知（自动执行，用于内部预警）
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          to:
+            type: string
+            description: 收件人
+          subject:
+            type: string
+            description: 主题
+          body:
+            type: string
+            description: 内容
+        required:
+        - to
+        - subject
+        - body
+  xiaohongshu:
+    transport: stdio
+    command: python3 mcp_servers/xiaohongshu_server.py
+    description: 小红书社媒内容检索
+    tools:
+    - name: search_notes
+      description: 搜索小红书笔记（关键词+标签）
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          query:
+            type: string
+            description: 搜索关键词
+          limit:
+            type: integer
+            description: 最大返回条数
+            default: 5
+          sort_by:
+            type: string
+            enum:
+            - relevance
+            - likes
+            - date
+            description: 排序方式
+        required:
+        - query
+    - name: get_note_detail
+      description: 获取小红书笔记详情
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          note_id:
+            type: string
+            description: 笔记ID
+        required:
+        - note_id
+    - name: search_competitors
+      description: 搜索竞品在小红书的营销动态
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          brand:
+            type: string
+            description: 竞品品牌名
+        required:
+        - brand
+  knowledge_rag:
+    transport: stdio
+    command: python3 mcp_servers/rag_server.py
+    description: 知识库 RAG 检索（文档/标准/历史方案语义搜索）
+    tools:
+    - name: search_docs
+      description: 搜索公司知识库（技术文档、产品手册、行业标准、历史方案）
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          query:
+            type: string
+            description: 搜索关键词或问题描述
+          top_k:
+            type: integer
+            description: 返回最相关的文档数
+            default: 3
+        required:
+        - query
+    - name: knowledge_stats
+      description: 查看知识库统计信息
+      approval_level: none
+      parameters:
+        type: object
+        properties: {}
+  skill_example_weather:
+    transport: stdio
+    command: python3 skills/example_weather/server.py
+    description: 天气查询示例 Skill
+    tools:
+    - name: get_weather
+      description: 查询当前天气
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          city:
+            type: string
+            description: 城市名
+        required:
+        - city
+    - name: get_weather_forecast
+      description: 查询天气预报
+      approval_level: none
+      parameters:
+        type: object
+        properties:
+          city:
+            type: string
+            description: 城市名
+          days:
+            type: integer
+            default: 3
+        required:
+        - city
+global:
+  max_tool_rounds: 5
+  result_max_chars: 2000
+  draft_storage: drafts
+  global_tools:
+  - server: email
+    capabilities:
+    - send_notification

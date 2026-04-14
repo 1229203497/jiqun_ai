@@ -1,0 +1,47 @@
+active: deepseek
+providers:
+  deepseek:
+    name: DeepSeek 官方
+    api_base: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    models:
+    - openai/deepseek-chat
+    - openai/deepseek-reasoner
+    default_model: openai/deepseek-chat
+  zhipu:
+    name: 智谱官方
+    api_base: https://open.bigmodel.cn/api/coding/paas/v4
+    api_key_env: ZHIPU_API_KEY
+    models:
+    - openai/GLM-4.7
+    - openai/GLM-5.1
+    - openai/GLM-4-flash
+    default_model: openai/GLM-5.1
+  muskpay:
+    name: MuskPay 代理
+    api_base: https://aiapi.muskpay.top/v1
+    api_key_env: MUSKPAY_API_KEY
+    merge_system_to_user: true
+    models:
+    - openai/glm-5.1
+    - openai/glm-4.7
+    - openai/glm-4.5-air
+    default_model: openai/glm-5.1
+
+# ── Harness: Model Tiering (差异化模型策略) ──
+# 步骤可通过 tier 字段引用这里的模型配置，而非硬编码模型名
+# 用法: 在 flow_*.yaml 的 step 中设置 tier: validation / generation / embedding
+model_tiers:
+  generation:
+    description: 核心生成任务（Agent分析、方案撰写）
+    model: openai/deepseek-chat
+    api_base: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+  validation:
+    description: QA评估、Lint校验等验证任务（轻量快速低成本）
+    model: openai/deepseek-chat
+    api_base: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+  embedding:
+    description: 向量化（RAG检索用）
+    model: bge-m3

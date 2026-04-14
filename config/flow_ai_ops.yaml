@@ -1,0 +1,56 @@
+flow_name: "AI运维元蜂群"
+
+qa_version: "v3"
+
+default_model: "openai/deepseek-chat"
+default_api_base: "https://api.deepseek.com/v1"
+default_api_key_env: "DEEPSEEK_API_KEY"
+
+steps:
+  - id: "quality_inspector"
+    name: "质量巡检员"
+    description: "扫描近期运行数据，发现质量趋势和异常"
+    prompt_key: "quality_inspector"
+    prompt_module: "src.prompts_ai_ops"
+    tools:
+      - server: "xiaohongshu"
+        capabilities: ["search_notes", "search_competitors"]
+
+  - id: "cost_analyst"
+    name: "成本分析师"
+    description: "分析Token消耗与API成本，找出优化空间"
+    prompt_key: "cost_analyst"
+    prompt_module: "src.prompts_ai_ops"
+
+  - id: "prompt_optimizer"
+    name: "Prompt优化师"
+    description: "根据巡检结果和修复案例，生成Prompt改进提案"
+    prompt_key: "prompt_optimizer"
+    prompt_module: "src.prompts_ai_ops"
+
+  - id: "regression_tester"
+    name: "回归测试员"
+    description: "评审改动提案，设计测试方案，输出最终建议"
+    prompt_key: "regression_tester"
+    prompt_module: "src.prompts_ai_ops"
+
+  - id: "qa_tech_support"
+    name: "质量检查专家"
+    description: "QA质量检查与综合输出"
+    prompt_key: "qa_tech_support"
+
+# 自动修复循环配置
+repair:
+  enabled: false
+  max_retries: 2
+  min_score: 3.5
+  min_delta: 0.2
+  min_dimension_score: 3.0
+
+output_fields:
+  - "系统健康"
+  - "成本分析"
+  - "优化提案"
+  - "测试方案"
+  - "风险评估"
+  - "实施建议"
